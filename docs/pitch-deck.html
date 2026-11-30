@@ -30,7 +30,7 @@
   .quote small { display: block; font-size: 19px; opacity: .65; margin-top: 4px; }
   .foot { position: absolute; bottom: 34px; left: 80px; right: 80px; font-size: 17px; opacity: .55; display: flex; justify-content: space-between; }
   table { border-collapse: collapse; width: 100%; font-size: 22px; }
-  th, td { text-align: left; padding: 12px 16px; border-bottom: 2px solid #e3ded4; }
+  th, td { text-align: left; padding: 10px 14px; vertical-align: top; border-bottom: 2px solid #e3ded4; }
   th { font-size: 18px; text-transform: uppercase; letter-spacing: 1px; opacity: .7; }
   td.num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
   .flow { display: flex; align-items: center; gap: 16px; margin-top: 10px; }
@@ -59,6 +59,17 @@
     <div class="card"><h3>Apps don't fit</h3><p>Ledger apps assume typing and English. Many workers are more comfortable speaking their own language.</p></div>
   </div>
   <p style="margin-top:40px">When the account is settled, the worker has no record of their own to compare with what they are paid.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker accent">Who it is for</div>
+  <h2>Daily-wage workers paid in cash</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Primary users</h3><p>Construction workers, helpers, loading and farm labourers, domestic and gig workers who are paid daily or weekly in cash and settle accounts with a contractor or mesthiri.</p></div>
+    <div class="card"><h3>How many</h3><p>India's unorganised workforce is in the hundreds of millions: about 30 crore (300 million) workers have registered on the government's e-Shram portal for unorganised workers.</p></div>
+    <div class="card"><h3>First segment</h3><p>Malayalam-speaking workers and Hindi-speaking migrant workers on construction sites in Kerala, starting in Kochi.</p></div>
+    <div class="card"><h3>What they need</h3><p>A smartphone with a browser and an internet connection. No app-store install, no typing and no English required.</p></div>
+  </div>
 </section>
 
 <section class="slide">
@@ -127,13 +138,38 @@
 </section>
 
 <section class="slide">
+  <div class="kicker accent">What it depends on</div>
+  <h2 style="margin-bottom:24px">Few dependencies, each with a fallback</h2>
+  <table style="font-size:19px">
+    <colgroup><col style="width:24%"><col style="width:20%"><col></colgroup>
+    <tr><th>Dependency</th><th>Used for</th><th>If it gets costly or stops working</th></tr>
+    <tr><td>OpenAI gpt-4o-mini-transcribe</td><td>Speech-to-text on the server</td><td>Usage is short voice notes and rate-limited per user. The provider sits behind one server module and is chosen by config, so it can be replaced. If it is unavailable, the app switches to browser speech recognition.</td></tr>
+    <tr><td>Browser speech recognition (Chrome/Edge)</td><td>Keyless voice fallback</td><td>Best-effort; the worker can always type the entry instead.</td></tr>
+    <tr><td>Browser speech synthesis</td><td>Spoken answers</td><td>Answers are always shown as text.</td></tr>
+    <tr><td>PostgreSQL, Render hosting</td><td>Storing records, live demo</td><td>Standard open-source stack; runs anywhere with Docker.</td></tr>
+  </table>
+  <p style="margin-top:16px;font-size:19px;opacity:.8">No LLM is used for understanding entries or calculating money: a deterministic parser and backend arithmetic, so there are no per-request AI costs beyond transcription.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker accent">Launch plan</div>
+  <h2>Reach the first users through the people they trust</h2>
+  <ul>
+    <li><b>Pilot in Kochi:</b> onboard workers at construction sites and labour gathering points, with Malayalam and Hindi speakers helping them record their first day.</li>
+    <li><b>Partners:</b> work with construction worker unions, migrant-worker NGOs and welfare boards, who already meet workers regularly.</li>
+    <li><b>Word of mouth:</b> it is a web link, so workers can share it on WhatsApp; no app-store install.</li>
+    <li><b>Learn and grow:</b> track how many workers keep recording after the first week, improve recognition for real accents and site noise, then add more languages and cities.</li>
+  </ul>
+</section>
+
+<section class="slide">
   <div class="kicker accent">What's next</div>
   <h2>From a personal ledger to a fair settlement</h2>
   <div class="grid g2">
     <div class="card"><h3>More languages</h3><p>Tamil, Kannada, Telugu, Bengali — tested with real speakers before claiming support.</p></div>
     <div class="card"><h3>Offline first</h3><p>Record on site without signal; sync when back online.</p></div>
     <div class="card"><h3>Shareable statements</h3><p>A simple summary to show the contractor at settlement time.</p></div>
-    <div class="card"><h3>Reach</h3><p>Partnerships with worker unions, NGOs and welfare boards to put it in workers' hands.</p></div>
+    <div class="card"><h3>Self-hosted speech</h3><p>Evaluate open speech-to-text models for Indian languages to reduce cost and provider dependence.</p></div>
   </div>
 </section>
 
