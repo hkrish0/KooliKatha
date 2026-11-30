@@ -1,0 +1,60 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Worker {
+  id        String   @id @default(uuid())
+  name      String
+  phone     String?  @unique
+  language  String   @default("en")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  workLogs  WorkLog[]
+  payments  Payment[]
+
+  @@map("workers")
+}
+
+model WorkLog {
+  id            String   @id @default(uuid())
+  workDate      DateTime @db.Date
+  hoursWorked   Decimal  @db.Decimal(5, 2)
+  dailyWage     Decimal  @db.Decimal(10, 2)
+  overtimeHours Decimal  @default(0) @db.Decimal(5, 2)
+  overtimeRate  Decimal  @default(0) @db.Decimal(10, 2)
+  totalEarned   Decimal  @db.Decimal(10, 2)
+  notes         String?
+  status        String   @default("self_reported") // self_reported | employer_acknowledged
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  workerId String
+  worker   Worker @relation(fields: [workerId], references: [id])
+  advances Payment[]
+
+  @@map("work_logs")
+}
+
+model Payment {
+  id          String   @id @default(uuid())
+  amount      Decimal  @db.Decimal(10, 2)
+  paymentType String   // full | partial | advance
+  paymentDate DateTime @db.Date
+  notes       String?
+  status      String   @default("self_reported") // self_reported | employer_acknowledged
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  workerId String
+  worker   Worker @relation(fields: [workerId], references: [id])
+  workLogId String?
+  workLog   WorkLog? @relation(fields: [workLogId], references: [id], onDelete: Cascade)
+
+  @@map("payments")
+}

@@ -1,0 +1,28 @@
+# Render Blueprint: one Docker web service (API + frontend) and a Postgres database.
+# OPENAI_API_KEY is entered in the Render dashboard; it is never committed.
+services:
+  - type: web
+    name: koolikatha
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: koolikatha-db
+          property: connectionString
+      - key: STT_PROVIDER
+        value: openai
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_TRANSCRIPTION_MODEL
+        value: gpt-4o-mini-transcribe
+      - key: STT_RATE_LIMIT_PER_10_MIN
+        value: "30"
+
+databases:
+  - name: koolikatha-db
+    plan: free
+    databaseName: koolikatha
+    user: koolikatha
