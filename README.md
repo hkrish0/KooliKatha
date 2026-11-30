@@ -2,7 +2,7 @@
 
 > A voice-first application that helps daily-wage workers independently record their workdays, working hours, agreed wages, advances and payments through natural voice conversations in Indian languages.
 
-![License](https://img.shields.io/badge/license-MIT-blue.svg)
+![License](https://img.shields.io/badge/license-GPL--3.0-blue.svg)
 
 ## 🎯 Problem
 
@@ -282,4 +282,4 @@ npm run build
 
 ## 📜 License
 
-MIT
+GPL-3.0. See [LICENSE](LICENSE).
