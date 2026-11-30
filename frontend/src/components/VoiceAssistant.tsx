@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { useWorker } from '@/context/WorkerContext';
-import { useAudioRecorder } from '@/hooks/useAudioRecorder';
+import { isBrowserSpeechSupported, useAudioRecorder, type VoiceInputMode } from '@/hooks/useAudioRecorder';
 import { api } from '@/api/client';
 import type { ParsedVoiceResult } from '@/types';
 import VoiceButton from './VoiceButton';
@@ -32,7 +32,19 @@ export default function VoiceAssistant({ onSaved }: { onSaved?: () => void }) {
     return () => { active = false; };
   }, []);
 
-  const audio = useAudioRecorder({ language, enabled: providerConfigured === true });
+  const [serverUnavailable, setServerUnavailable] = useState(false);
+  const [browserSpeech] = useState(isBrowserSpeechSupported);
+  // Server transcription when configured; otherwise (or if the provider is out of
+  // credit) the browser's own speech recognition, so voice works without an API key.
+  const statusKnown = providerConfigured !== null || providerStatusFailed;
+  const voiceMode: VoiceInputMode = providerConfigured === true && !serverUnavailable
+    ? 'server'
+    : statusKnown && browserSpeech ? 'browser' : 'none';
+  const audio = useAudioRecorder({ language, mode: voiceMode });
+
+  useEffect(() => {
+    if (audio.errorCode === 'STT_PROVIDER_UNAVAILABLE' && browserSpeech) setServerUnavailable(true);
+  }, [audio.errorCode, browserSpeech]);
 
   const processTranscript = useCallback(async (rawText: string) => {
     const text = rawText.trim();
@@ -127,7 +139,7 @@ export default function VoiceAssistant({ onSaved }: { onSaved?: () => void }) {
     : isAudioBusy || flowState === 'processing' || flowState === 'querying'
       ? 'processing'
       : 'idle';
-  const canRecord = providerConfigured === true && audio.isSupported && flowState !== 'processing' && flowState !== 'querying';
+  const canRecord = voiceMode !== 'none' && audio.isSupported && flowState !== 'processing' && flowState !== 'querying';
 
   return (
     <div className="flex flex-col items-center gap-5">
@@ -139,10 +151,17 @@ export default function VoiceAssistant({ onSaved }: { onSaved?: () => void }) {
         disabled={!canRecord}
       />
 
-      {providerConfigured === null && !providerStatusFailed && <p className="voice-support-note" role="status">{t('checkingVoiceSetup')}</p>}
-      {providerConfigured === false && <p className="voice-support-note" role="status">{t('voiceProviderUnconfigured')}</p>}
-      {providerStatusFailed && <p className="voice-support-note" role="status">{t('voiceStatusUnavailable')}</p>}
-      {!audio.isSupported && providerConfigured === true && <p className="voice-support-note" role="status">{t('unsupportedBrowser')}</p>}
+      {!statusKnown && <p className="voice-support-note" role="status">{t('checkingVoiceSetup')}</p>}
+      {voiceMode === 'browser' && <p className="voice-support-note" role="status">{t(serverUnavailable ? 'switchedToBrowserVoice' : 'browserVoiceNote')}</p>}
+      {voiceMode === 'none' && statusKnown && <p className="voice-support-note" role="status">{t('voiceNeedsChrome')}</p>}
+      {!audio.isSupported && voiceMode === 'server' && <p className="voice-support-note" role="status">{t('unsupportedBrowser')}</p>}
+
+      {voiceMode === 'browser' && audio.state === 'recording' && (
+        <div className="voice-live-transcript" aria-live="polite">
+          <span>{t('liveTranscript')}</span>
+          <p>{audio.transcript || '…'}</p>
+        </div>
+      )}
 
       {isAudioBusy && (
         <button type="button" className="voice-cancel-button" onClick={() => void audio.cancel()}>
@@ -179,7 +198,7 @@ export default function VoiceAssistant({ onSaved }: { onSaved?: () => void }) {
         </section>
       )}
 
-      {audio.state === 'error' && audioErrorMessage && (
+      {audio.state === 'error' && audioErrorMessage && !(audio.errorCode === 'STT_PROVIDER_UNAVAILABLE' && voiceMode === 'browser') && (
         <div className="w-full">
           <SpeakableResponse text={audioErrorMessage} variant="error" />
           <div className="voice-review-actions mt-3">
@@ -243,6 +262,9 @@ function getAudioErrorMessage(code: string, t: (key: TranslationKey) => string):
     STT_PROVIDER_FAILED: 'transcriptionFailed',
     STT_PROVIDER_UNAVAILABLE: 'voiceServiceUnavailable',
     STT_RATE_LIMITED: 'transcriptionRateLimited',
+    BROWSER_SPEECH_NETWORK: 'browserSpeechNetwork',
+    BROWSER_SPEECH_LANGUAGE: 'browserSpeechLanguage',
+    BROWSER_SPEECH_FAILED: 'browserSpeechFailed',
     INVALID_TRANSCRIPTION: 'transcriptionFailed',
     UNSUPPORTED_AUDIO_TYPE: 'unsupportedAudioFormat',
     INVALID_AUDIO_FORMAT: 'unsupportedAudioFormat',

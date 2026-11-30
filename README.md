@@ -51,7 +51,9 @@ KooliKatha provides a **voice-first** interface that lets workers:
    cp .env.example .env
    ```
 
-   Every setting has a default, so `docker compose up` also works without a `.env` file. Speech transcription is optional. To enable it, set `STT_PROVIDER=openai` and add your `OPENAI_API_KEY` to this backend `.env` file. Never use a `VITE_` prefix for the key. Without a provider key, the app still starts and keeps typed work entry available; the microphone explains that transcription is not configured.
+   Every setting has a default, so `docker compose up` also works without a `.env` file.
+
+   **Voice works without an API key.** With no server transcription provider, the microphone uses the browser's built-in speech recognition (Chrome or Edge on desktop, Chrome on Android) in English (`en-IN`), Hindi (`hi-IN`) or Malayalam (`ml-IN`), showing the words live as you speak. That recognition is provided by the browser vendor's online service, so it needs an internet connection. Server transcription is optional and takes priority when configured; if the provider becomes unavailable (for example out of credit), the app switches to browser recognition automatically. To enable it, set `STT_PROVIDER=openai` and add your `OPENAI_API_KEY` to this backend `.env` file. Never use a `VITE_` prefix for the key. Without a provider key, the app still starts and keeps typed work entry available; the microphone explains that transcription is not configured.
 
 3. **Start the application**
    ```bash

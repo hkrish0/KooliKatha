@@ -2,10 +2,18 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '@/api/client';
 import { AudioRecordingSession, RecorderFailure, type MediaDevicesLike, type MediaRecorderConstructorLike } from '@/lib/audioRecorder';
 import { TranscriptionRequestError } from '@/api/transcription';
+import { BrowserSpeechFailure, BrowserSpeechSession, getSpeechRecognition } from '@/lib/browserSpeech';
 
 export type AudioTranscriptionState = 'idle' | 'requesting' | 'recording' | 'transcribing' | 'review' | 'error';
 
-export function useAudioRecorder({ language, enabled }: { language: string; enabled: boolean }) {
+/** server: record audio and transcribe on the backend; browser: keyless in-browser recognition. */
+export type VoiceInputMode = 'server' | 'browser' | 'none';
+
+export function isBrowserSpeechSupported(): boolean {
+  return typeof window !== 'undefined' && !!getSpeechRecognition(window);
+}
+
+export function useAudioRecorder({ language, mode }: { language: string; mode: VoiceInputMode }) {
   const [state, setState] = useState<AudioTranscriptionState>('idle');
   const [elapsedSeconds, setElapsedSeconds] = useState(0);
   const [errorCode, setErrorCode] = useState('');
@@ -14,6 +22,7 @@ export function useAudioRecorder({ language, enabled }: { language: string; enab
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
   const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
   const sessionRef = useRef<AudioRecordingSession | null>(null);
+  const speechRef = useRef<BrowserSpeechSession | null>(null);
   const requestIdRef = useRef(0);
   const startedAtRef = useRef(0);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -63,10 +72,62 @@ export function useAudioRecorder({ language, enabled }: { language: string; enab
     }
   }, [language]);
 
+  const startTimer = useCallback(() => {
+    startedAtRef.current = Date.now();
+    timerRef.current = setInterval(() => {
+      const elapsed = Math.floor((Date.now() - startedAtRef.current) / 1000);
+      setElapsedSeconds(elapsed);
+      if (elapsed >= 120) stopRecordingRef.current();
+    }, 250);
+  }, []);
+
+  const startBrowserListening = useCallback(async () => {
+    const requestId = ++requestIdRef.current;
+    setState('requesting');
+    setErrorCode('');
+    setTranscript('');
+    setDetectedLanguage(null);
+    setElapsedSeconds(0);
+    setAudioBlob(null);
+    clearAudioUrl();
+
+    const speech = new BrowserSpeechSession(
+      getSpeechRecognition(window),
+      language,
+      (text) => { if (requestId === requestIdRef.current) setTranscript(text); },
+      (error) => {
+        if (requestId !== requestIdRef.current) return;
+        stopTimer();
+        speechRef.current = null;
+        setErrorCode(error.code);
+        setState('error');
+      }
+    );
+    speechRef.current = speech;
+    try {
+      await speech.start();
+      if (requestId !== requestIdRef.current) {
+        speech.cancel();
+        return;
+      }
+      setState('recording');
+      startTimer();
+    } catch (error) {
+      if (requestId !== requestIdRef.current) return;
+      speechRef.current = null;
+      setErrorCode(error instanceof BrowserSpeechFailure ? error.code : 'MICROPHONE_ERROR');
+      setState('error');
+    }
+  }, [clearAudioUrl, language, startTimer, stopTimer]);
+
   const startRecording = useCallback(async () => {
-    if (!enabled) {
+    if (mode === 'none') {
       setErrorCode('STT_NOT_CONFIGURED');
       setState('error');
+      return;
+    }
+    if (mode === 'browser') {
+      await startBrowserListening();
       return;
     }
     if (typeof navigator === 'undefined' || !navigator.mediaDevices?.getUserMedia || typeof window === 'undefined' || !window.MediaRecorder) {
@@ -100,21 +161,37 @@ export function useAudioRecorder({ language, enabled }: { language: string; enab
         await session.cancel();
         return;
       }
-      startedAtRef.current = Date.now();
       setState('recording');
-      timerRef.current = setInterval(() => {
-        const elapsed = Math.floor((Date.now() - startedAtRef.current) / 1000);
-        setElapsedSeconds(elapsed);
-        if (elapsed >= 120) stopRecordingRef.current();
-      }, 250);
+      startTimer();
     } catch (error) {
       if (requestId !== requestIdRef.current) return;
       setErrorCode(error instanceof RecorderFailure ? error.code : 'MICROPHONE_ERROR');
       setState('error');
     }
-  }, [clearAudioUrl, enabled, stopTimer]);
+  }, [clearAudioUrl, mode, startBrowserListening, startTimer, stopTimer]);
 
   const stopRecording = useCallback(async () => {
+    const speech = speechRef.current;
+    if (speech && state === 'recording') {
+      const requestId = requestIdRef.current;
+      stopTimer();
+      setState('transcribing');
+      try {
+        const text = await speech.stop();
+        if (requestId !== requestIdRef.current) return;
+        speechRef.current = null;
+        setTranscript(text);
+        setDetectedLanguage(language);
+        setState('review');
+      } catch (error) {
+        if (requestId !== requestIdRef.current) return;
+        speechRef.current = null;
+        setErrorCode(error instanceof BrowserSpeechFailure ? error.code : 'RECORDING_FAILED');
+        setState('error');
+      }
+      return;
+    }
+
     const session = sessionRef.current;
     if (!session || state !== 'recording') return;
     const requestId = requestIdRef.current;
@@ -137,7 +214,7 @@ export function useAudioRecorder({ language, enabled }: { language: string; enab
       setErrorCode(error instanceof RecorderFailure ? error.code : 'RECORDING_FAILED');
       setState('error');
     }
-  }, [setAudioPreview, state, stopTimer, transcribe]);
+  }, [language, setAudioPreview, state, stopTimer, transcribe]);
 
   useEffect(() => {
     stopRecordingRef.current = () => { void stopRecording(); };
@@ -148,6 +225,8 @@ export function useAudioRecorder({ language, enabled }: { language: string; enab
     stopTimer();
     uploadControllerRef.current?.abort();
     uploadControllerRef.current = null;
+    speechRef.current?.cancel();
+    speechRef.current = null;
     const session = sessionRef.current;
     sessionRef.current = null;
     await session?.cancel();
@@ -178,6 +257,7 @@ export function useAudioRecorder({ language, enabled }: { language: string; enab
     ++requestIdRef.current;
     stopTimer();
     uploadControllerRef.current?.abort();
+    speechRef.current?.cancel();
     void sessionRef.current?.cancel();
     if (audioUrlRef.current) URL.revokeObjectURL(audioUrlRef.current);
   }, [stopTimer]);
@@ -190,7 +270,9 @@ export function useAudioRecorder({ language, enabled }: { language: string; enab
     setTranscript,
     detectedLanguage,
     audioUrl,
-    isSupported: typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && typeof window !== 'undefined' && !!window.MediaRecorder,
+    isSupported: mode === 'browser'
+      ? isBrowserSpeechSupported()
+      : typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia && typeof window !== 'undefined' && !!window.MediaRecorder,
     startRecording,
     stopRecording,
     cancel,
