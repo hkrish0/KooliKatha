@@ -104,7 +104,7 @@
   <h2>Built around speaking, not typing</h2>
   <div class="grid g2">
     <div class="card"><h3>Three languages</h3><p>Malayalam, Hindi and English, including spoken numbers like "എണ്ണൂറ്", "आठ सौ", "eight hundred" and halves like "എട്ടര". Parsing and the full user story are covered by automated checks in all three.</p></div>
-    <div class="card"><h3>Server speech-to-text, with a fallback</h3><p>OpenAI gpt-4o-mini-transcribe on the server; the key never reaches the browser. Without a key, or if the provider is unavailable, Chrome/Edge's built-in speech recognition is a best-effort fallback.</p></div>
+    <div class="card"><h3>Server speech-to-text, with a fallback</h3><p>Server-side speech-to-text using OpenAI gpt-4o-mini-transcribe; the key never reaches the browser. When it is unavailable, Chrome/Edge's built-in speech recognition is a best-effort fallback, and manual entry always works.</p></div>
     <div class="card"><h3>Talks back</h3><p>Questions about balance, days worked and money received get spoken answers where the device has a voice for the language.</p></div>
     <div class="card"><h3>Typing is a fallback</h3><p>A manual form is always there for noisy sites or a quick fix — but the main path is the mic.</p></div>
   </div>
