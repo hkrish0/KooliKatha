@@ -46,6 +46,17 @@ export default function VoiceAssistant({ onSaved }: { onSaved?: () => void }) {
     if (audio.errorCode === 'STT_PROVIDER_UNAVAILABLE' && browserSpeech) setServerUnavailable(true);
   }, [audio.errorCode, browserSpeech]);
 
+  // A new recording starts a new entry: drop the previous result, answer or card,
+  // otherwise the new transcript stays hidden behind the old 'saved'/'error' state.
+  useEffect(() => {
+    if (audio.state !== 'requesting') return;
+    setParsedResult(null);
+    setResponseMessage('');
+    setFlowState('idle');
+  }, [audio.state]);
+
+  const resetAudio = audio.cancel;
+
   const processTranscript = useCallback(async (rawText: string) => {
     const text = rawText.trim();
     if (!text) return;
@@ -63,6 +74,7 @@ export default function VoiceAssistant({ onSaved }: { onSaved?: () => void }) {
         const answer = await api.queryVoice(workerId, text, language);
         setResponseMessage(answer.spokenResponse || answer.displayResponse);
         setFlowState('idle');
+        void resetAudio(); // question answered: clear its transcript
       } else {
         setResponseMessage(t('didNotUnderstand'));
         setFlowState('error');
@@ -71,7 +83,7 @@ export default function VoiceAssistant({ onSaved }: { onSaved?: () => void }) {
       setResponseMessage(error instanceof Error ? error.message : t('errorOccurred'));
       setFlowState('error');
     }
-  }, [language, workerId, t]);
+  }, [language, workerId, t, resetAudio]);
 
   const handleMicPress = () => {
     setResponseMessage('');
@@ -111,6 +123,7 @@ export default function VoiceAssistant({ onSaved }: { onSaved?: () => void }) {
         setResponseMessage(savedMessage('payment', dashboard.outstandingBalance));
       }
       setFlowState('saved');
+      void audio.cancel(); // entry saved: clear its transcript and recording
       onSaved?.();
     } catch (error) {
       setResponseMessage(error instanceof Error ? error.message : t('errorOccurred'));
