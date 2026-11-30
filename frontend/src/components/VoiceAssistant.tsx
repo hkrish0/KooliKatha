@@ -94,7 +94,7 @@ export default function VoiceAssistant({ onSaved }: { onSaved?: () => void }) {
     if (language === 'ml') {
       return `${type === 'work_log' ? 'ജോലി രേഖ' : 'കിട്ടിയ പണം'} സേവ് ചെയ്തു. നിങ്ങൾക്ക് ${balance} രൂപ കൂലി ഇനിയും കിട്ടാനുണ്ട്.`;
     }
-    return `${type === 'work_log' ? 'Record' : 'Payment'} saved. Your outstanding wage balance is ₹${balance.toLocaleString('en-IN')}.`;
+    return `${type === 'work_log' ? 'Record' : 'Payment'} saved. Wages still owed to you: ₹${balance.toLocaleString('en-IN')}.`;
   };
 
   const handleConfirm = async () => {

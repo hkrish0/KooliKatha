@@ -43,9 +43,14 @@ export default function ConfirmationCard({
             <EditRow label={t('workDate')}><input type="date" value={data.workDate ?? ''} onChange={e => update('workDate', e.target.value)} /></EditRow>
             <EditRow label={t('hoursWorked')}><input type="number" min="0.25" max="24" step="0.25" value={data.hoursWorked ?? 0} onChange={e => update('hoursWorked', e.target.value)} /></EditRow>
             <EditRow label={t('dailyWage')}><input type="number" min="1" step="1" value={data.dailyWage ?? 0} onChange={e => update('dailyWage', e.target.value)} /></EditRow>
-            <EditRow label={t('overtime')}><input type="number" min="0" step="0.25" value={data.overtimeHours ?? 0} onChange={e => update('overtimeHours', e.target.value)} /></EditRow>
-            <EditRow label={t('overtimeRate')}><input type="number" min="0" step="1" value={data.overtimeRate ?? 0} onChange={e => update('overtimeRate', e.target.value)} /></EditRow>
-            <EditRow label={t('advance')}><input type="number" min="0" step="1" value={data.advanceAmount ?? 0} onChange={e => update('advanceAmount', e.target.value)} /></EditRow>
+            <EditRow label={t('receivedToday')}><input type="number" min="0" step="1" value={data.paidAmount ?? 0} onChange={e => update('paidAmount', e.target.value)} /></EditRow>
+            <EditRow label={t('advanceTaken')}><input type="number" min="0" step="1" value={data.advanceAmount ?? 0} onChange={e => update('advanceAmount', e.target.value)} /></EditRow>
+            <details className="confirmation-overtime" open={Number(data.overtimeHours) > 0}>
+              <summary>{t('overtimeIfAny')}</summary>
+              <EditRow label={t('overtime')}><input type="number" min="0" step="0.25" value={data.overtimeHours ?? 0} onChange={e => update('overtimeHours', e.target.value)} /></EditRow>
+              <EditRow label={t('overtimeRate')}><input type="number" min="0" step="1" value={data.overtimeRate ?? 0} onChange={e => update('overtimeRate', e.target.value)} /></EditRow>
+            </details>
+            <DaySummary data={data} formatCurrency={formatCurrency} />
           </>
         ) : (
           <>
@@ -82,6 +87,24 @@ export default function ConfirmationCard({
         >
           {saving ? '...' : `✓ ${t('confirm')}`}
         </button>
+      </div>
+    </div>
+  );
+}
+
+/** Spells out what the day means for the worker: earned, received, and still owed. */
+function DaySummary({ data, formatCurrency }: { data: any; formatCurrency: (amount: number) => string }) {
+  const { t } = useLanguage();
+  const earned = Number(data.dailyWage || 0) + Number(data.overtimeHours || 0) * Number(data.overtimeRate || 0);
+  const received = Number(data.paidAmount || 0) + Number(data.advanceAmount || 0);
+  const owed = earned - received;
+  return (
+    <div className="day-summary" aria-live="polite">
+      <div><span>{t('earnedToday')}</span><strong>{formatCurrency(earned)}</strong></div>
+      <div><span>{t('receivedTodayShort')}</span><strong>− {formatCurrency(received)}</strong></div>
+      <div className="day-summary-total">
+        <span>{owed >= 0 ? t('stillOwedToday') : t('extraReceivedToday')}</span>
+        <strong>{formatCurrency(Math.abs(owed))}</strong>
       </div>
     </div>
   );

@@ -15,6 +15,7 @@ export interface ParsedWorkLog {
     overtimeHours?: number;
     overtimeRate?: number;
     advanceAmount?: number;
+    paidAmount?: number;   // wages received the same day (not an advance)
   };
   confidence: number;
   raw: string;
@@ -320,6 +321,7 @@ const OVERTIME = String.raw`(?:overtime|ओवरटाइम|ഓവർടൈം
 const ADVANCE = String.raw`(?:advance|agraim|peshgi|एडवांस|अग्रिम|അഡ്വാൻസ|മുൻകൂർ)`;
 // A number that is not part of a longer number and not followed by an hours word.
 const NOT_HOURS = String.raw`(?!\d|\.\d|\s*${HOURS})`;
+const RECEIVED = String.raw`(?:received|got|get|paid|gave|given|mila|mile|mili|मिला|मिले|मिली|दिए|दिया|കിട്ടി|തന്നു)`;
 
 // ── Score helpers ──────────────────────────────────────────────────────────
 
@@ -412,6 +414,14 @@ function tryParseWorkLog(text: string): ParsedWorkLog | null {
 
   if (hoursWorked == null || dailyWage == null) return null;
 
+  // Money received the same day: "got 500 rupees", "800 रुपये मिले", "500 രൂപ കിട്ടി".
+  // An amount described as an advance is recorded as the advance instead.
+  const paidMatch = [
+    ...lower.matchAll(new RegExp(String.raw`${RECEIVED}[^\d.]{0,20}?(\d+(?:\.\d+)?)${NOT_HOURS}`, 'g')),
+    ...lower.matchAll(new RegExp(String.raw`(\d+(?:\.\d+)?)${NOT_HOURS}[^,.\d]{0,20}?${RECEIVED}`, 'g')),
+  ].find((m) => Number(m[1]) !== advanceAmount);
+  const paidAmount = paidMatch ? Number(paidMatch[1]) : undefined;
+
   const confidence = Math.min(1, 0.5 + score * 0.1 + (hourMatch ? 0.15 : 0) + (wageMatch ? 0.15 : 0));
 
   return {
@@ -423,6 +433,7 @@ function tryParseWorkLog(text: string): ParsedWorkLog | null {
       ...(overtimeHours != null && { overtimeHours }),
       ...(overtimeRate != null && { overtimeRate }),
       ...(advanceAmount != null && { advanceAmount }),
+      ...(paidAmount != null && { paidAmount }),
     },
     confidence: Math.round(confidence * 100) / 100,
     raw: text,

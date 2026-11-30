@@ -52,7 +52,7 @@ function Home() {
   useEffect(() => { if (worker) api.getDashboard(worker.id).then(setDashboard).catch(() => setDashboard(null)); }, [worker, refresh]);
   const money = (n: number) => `₹${n.toLocaleString('en-IN')}`;
   return <div className="page home-page"><div className="welcome-row"><div><p className="eyebrow">{t('welcomeShort')}</p><h1>{worker?.name}</h1></div><span className="today-chip">{new Date().toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' })}</span></div>
-    {dashboard && <section className="balance-banner"><div><span>{t('outstandingBalance')}</span><strong>{money(dashboard.outstandingBalance)}</strong><small>{t('balanceNote')}</small></div><span className="balance-icon">₹</span></section>}
+    {dashboard && <section className="balance-banner"><div><span>{t('outstandingBalance')}</span><strong>{money(dashboard.outstandingBalance)}</strong><small>{t('totalEarned')} {money(dashboard.totalEarned)} − {t('totalReceived')} {money(dashboard.totalPaymentsReceived)}</small></div><span className="balance-icon">₹</span></section>}
     <section className="voice-panel"><div className="section-title"><h2>{t('logWorkTitle')}</h2><p>{t('voicePrompt')}</p></div><VoiceAssistant onSaved={() => setRefresh(v => v + 1)} /></section>
     <details className="manual-details"><summary>{t('manualEntry')}</summary><ManualEntryForm onSaved={() => setRefresh(v => v + 1)} /></details>
     <div className="home-shortcuts"><a href="/dashboard">{t('dashboard')} <span>→</span></a><a href="/history">{t('history')} <span>→</span></a></div>

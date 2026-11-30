@@ -92,3 +92,8 @@ button, summary, a { -webkit-tap-highlight-color: transparent; }
 .edit-actions > * { flex:1; display:grid; place-items:center; text-decoration:none; }
 @media (min-width: 640px) { .page { padding:34px 28px 50px; } .stats-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } .voice-panel { padding:28px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; } }
+.confirmation-overtime summary { padding:10px 0; font-size:.85rem; color:#5f6b5f; cursor:pointer; }
+.day-summary { margin-top:12px; padding:12px 14px; border-radius:12px; background:#f4f8f3; display:grid; gap:6px; font-size:.9rem; color:#4a554a; }
+.day-summary div { display:flex; justify-content:space-between; gap:12px; }
+.day-summary-total { padding-top:6px; border-top:1px solid #dce6da; font-size:1rem; color:#1f2a1f; }
+.day-summary-total strong { font-size:1.1rem; }

@@ -151,3 +151,38 @@ test('parses Malayalam questions', () => {
     }
   }
 });
+
+// ── Money received on the day (not an advance) ─────────────────────────────
+
+test('records money received the same day as a payment, separate from an advance', () => {
+  const en = parseWorkLog('I worked 8 hours today, wage 800 rupees, I got 500 rupees');
+  assert.equal(en.dailyWage, 800);
+  assert.equal(en.paidAmount, 500);
+  assert.equal(en.advanceAmount, undefined);
+
+  const hi = parseWorkLog('आज 8 घंटे काम किया, मजदूरी 800 रुपये, आज 800 रुपये मिले');
+  assert.equal(hi.dailyWage, 800);
+  assert.equal(hi.paidAmount, 800);
+
+  const ml = parseWorkLog('ഇന്ന് എട്ട് മണിക്കൂർ ജോലി ചെയ്തു, കൂലി എണ്ണൂറ് രൂപ, അഞ്ഞൂറ് രൂപ കിട്ടി');
+  assert.equal(ml.dailyWage, 800);
+  assert.equal(ml.paidAmount, 500);
+});
+
+test('keeps an amount described as an advance out of paidAmount', () => {
+  const data = parseWorkLog('I worked today for 8 hours. My daily wage is 800 rupees. I received 300 rupees as an advance.');
+  assert.equal(data.advanceAmount, 300);
+  assert.equal(data.paidAmount, undefined);
+});
+
+test('does not read "got work for 8 hours" as money received', () => {
+  const data = parseWorkLog('I got work for 8 hours, wage 800 rupees');
+  assert.equal(data.hoursWorked, 8);
+  assert.equal(data.paidAmount, undefined);
+});
+
+test('a work entry without any money received has no paidAmount', () => {
+  const data = parseWorkLog('ഇന്ന് എട്ട് മണിക്കൂർ ജോലി ചെയ്തു, കൂലി എണ്ണൂറ് രൂപ');
+  assert.equal(data.paidAmount, undefined);
+  assert.equal(data.advanceAmount, undefined);
+});

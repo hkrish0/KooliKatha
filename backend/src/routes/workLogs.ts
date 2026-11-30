@@ -15,10 +15,11 @@ const createWorkLogSchema = z.object({
   overtimeHours: z.number().min(0).max(24).default(0),
   overtimeRate: z.number().min(0).default(0),
   advanceAmount: z.number().min(0).default(0),
+  paidAmount: z.number().min(0).default(0),
   notes: z.string().optional(),
 });
 
-const updateWorkLogSchema = createWorkLogSchema.omit({ advanceAmount: true }).partial();
+const updateWorkLogSchema = createWorkLogSchema.omit({ advanceAmount: true, paidAmount: true }).partial();
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 
@@ -42,7 +43,7 @@ router.post(
   async (req: Request, res: Response, next: NextFunction) => {
     try {
       const workerId = req.params.workerId as string;
-      const { workDate, hoursWorked, dailyWage, overtimeHours, overtimeRate, advanceAmount, notes } =
+      const { workDate, hoursWorked, dailyWage, overtimeHours, overtimeRate, advanceAmount, paidAmount, notes } =
         req.body;
 
       // Ensure worker exists
@@ -71,6 +72,18 @@ router.post(
         if (advanceAmount > 0) {
           await tx.payment.create({
             data: { workerId, workLogId: created.id, amount: advanceAmount, paymentType: 'advance', paymentDate: new Date(workDate) },
+          });
+        }
+        // Wages received the same day are a payment against this day's work.
+        if (paidAmount > 0) {
+          await tx.payment.create({
+            data: {
+              workerId,
+              workLogId: created.id,
+              amount: paidAmount,
+              paymentType: totalEarned.lte(paidAmount) ? 'full' : 'partial',
+              paymentDate: new Date(workDate),
+            },
           });
         }
         return created;
