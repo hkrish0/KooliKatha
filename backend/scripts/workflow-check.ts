@@ -6,6 +6,7 @@
 //   Day 3  worked 8 hours, wage ₹800, received ₹500 that day → owed ₹1,600
 //   Later  contractor pays ₹1,000                            → owed ₹600
 //   Asks   "How much is pending?" ₹600 · "How many days?" 3 · "How much received?" ₹1,800
+//   Payday "I got the balance amount" → the ₹600 owed is paid      → owed ₹0
 //
 // Each spoken sentence goes through the same steps as the app after transcription:
 // parse → (worker confirms) save → dashboard, or parse → query → spoken answer.
@@ -19,7 +20,8 @@ type Totals = { earned: number; received: number; owed: number };
 type Step =
   | { kind: 'work'; say: string; expect: Record<string, number>; totals: Totals }
   | { kind: 'payment'; say: string; amount: number; totals: Totals }
-  | { kind: 'query'; say: string; queryType: string; answerIncludes: string };
+  | { kind: 'query'; say: string; queryType: string; answerIncludes: string }
+  | { kind: 'settle'; say: string; totals: Totals };
 
 const STEPS = (s: Record<string, string>): Step[] => [
   { kind: 'work', say: s.day1, expect: { hoursWorked: 8, dailyWage: 800 }, totals: { earned: 800, received: 0, owed: 800 } },
@@ -29,6 +31,7 @@ const STEPS = (s: Record<string, string>): Step[] => [
   { kind: 'query', say: s.pending, queryType: 'pending_amount', answerIncludes: '600' },
   { kind: 'query', say: s.days, queryType: 'days_worked', answerIncludes: '3' },
   { kind: 'query', say: s.received, queryType: 'payments_received', answerIncludes: '1800' },
+  { kind: 'settle', say: s.settle, totals: { earned: 2400, received: 2400, owed: 0 } },
 ];
 
 const STORIES: Record<Lang, { worker: string; steps: Step[] }> = {
@@ -42,6 +45,7 @@ const STORIES: Record<Lang, { worker: string; steps: Step[] }> = {
       pending: 'How much money is pending?',
       days: 'How many days have I worked?',
       received: 'How much money have I received?',
+      settle: 'I got the balance amount.',
     }),
   },
   hi: {
@@ -54,6 +58,7 @@ const STORIES: Record<Lang, { worker: string; steps: Step[] }> = {
       pending: 'मेरा कितना पैसा बाकी है?',
       days: 'मैंने कितने दिन काम किया?',
       received: 'मुझे कितने पैसे मिले?',
+      settle: 'बाकी पैसे मिल गए।',
     }),
   },
   ml: {
@@ -66,6 +71,7 @@ const STORIES: Record<Lang, { worker: string; steps: Step[] }> = {
       pending: 'എനിക്ക് എത്ര രൂപ ബാക്കി കിട്ടാനുണ്ട്?',
       days: 'ഞാൻ എത്ര ദിവസം ജോലി ചെയ്തു?',
       received: 'എനിക്ക് എത്ര രൂപ കിട്ടി?',
+      settle: 'ബാക്കി തുക കിട്ടി.',
     }),
   },
 };
@@ -100,10 +106,16 @@ async function runStory(language: Lang): Promise<boolean> {
         continue;
       }
 
-      const parsed = await call<{ type: string; data: Record<string, number> }>('POST', '/voice/parse', { text: step.say, language });
+      const parsed = await call<{ type: string; data: Record<string, number | boolean> }>('POST', '/voice/parse', { text: step.say, language });
       const expectedType = step.kind === 'work' ? 'work_log' : 'payment';
       check(parsed.type === expectedType, `understood as ${parsed.type}, expected ${expectedType}`);
-      const expected = step.kind === 'work' ? step.expect : { amount: step.amount };
+      if (step.kind === 'settle') {
+        // Like the app: the amount of a balance payment is what the records say is owed.
+        check(parsed.data.settlesBalance === true, 'not understood as paying off the balance');
+        const { outstandingBalance } = await call<{ outstandingBalance: number }>('GET', `/workers/${worker.id}/dashboard`);
+        parsed.data.amount = outstandingBalance;
+      }
+      const expected = step.kind === 'work' ? step.expect : step.kind === 'payment' ? { amount: step.amount } : {};
       for (const [field, value] of Object.entries(expected)) {
         check(parsed.data[field] === value, `${field} = ${parsed.data[field]}, expected ${value}`);
       }

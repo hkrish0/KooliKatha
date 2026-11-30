@@ -126,6 +126,7 @@ const translations = {
     receivedTodayShort: 'Received this day',
     stillOwedToday: 'Still owed for this day',
     extraReceivedToday: 'Extra received (covers earlier days)',
+    nothingOwed: 'Nothing is owed to you right now, so there is no balance payment to record.',
   },
   hi: {
     appName: 'कूलीकथा',
@@ -254,6 +255,7 @@ const translations = {
     receivedTodayShort: 'इस दिन मिले',
     stillOwedToday: 'इस दिन का बाकी',
     extraReceivedToday: 'ज़्यादा मिले (पिछले दिनों का)',
+    nothingOwed: 'अभी आपका कोई पैसा बाकी नहीं है, इसलिए दर्ज करने के लिए कोई बकाया भुगतान नहीं है।',
   },
   ml: {
     appName: 'കൂലികഥ',
@@ -382,6 +384,7 @@ const translations = {
     receivedTodayShort: 'ഈ ദിവസം കിട്ടിയത്',
     stillOwedToday: 'ഈ ദിവസത്തേക്ക് ഇനി കിട്ടാനുള്ളത്',
     extraReceivedToday: 'അധികം കിട്ടിയത് (മുൻ ദിവസങ്ങളിലേക്ക്)',
+    nothingOwed: 'ഇപ്പോൾ നിങ്ങൾക്ക് കിട്ടാനുള്ള കൂലിയൊന്നുമില്ല, അതിനാൽ രേഖപ്പെടുത്താൻ ബാക്കി തുകയില്ല.',
   },
 } as const;
 

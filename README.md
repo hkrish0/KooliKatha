@@ -33,6 +33,7 @@ Suresh works on a building site in Kochi. The contractor (*mestri*) pays at the 
 | Day 3 | "ഇന്ന് എട്ട് മണിക്കൂർ ജോലി ചെയ്തു, കൂലി എണ്ണൂറ് രൂപ, അഞ്ഞൂറ് രൂപ കിട്ടി." *(Today 8 hours, ₹800, got ₹500.)* | Work ₹800 + ₹500 received that day | ₹1,600 |
 | Payday | "മേസ്തിരി ആയിരം രൂപ തന്നു." *(The contractor gave me ₹1,000.)* | Payment ₹1,000 | ₹600 |
 | Any time | "എനിക്ക് എത്ര രൂപ ബാക്കി കിട്ടാനുണ്ട്?" *(How much is still owed to me?)* | Spoken answer: "നിങ്ങൾക്ക് 600 രൂപ കൂലി ഇനിയും കിട്ടാനുണ്ട്." | ₹600 |
+| Settled | "ബാക്കി തുക കിട്ടി." *(I got the balance amount.)* | Payment of the ₹600 owed, amount taken from the records and shown for confirmation | ₹0 |
 
 For every entry the app shows what it understood on an editable card (earned that day, received that day, still owed for that day) and saves **only after Suresh confirms**. The balance is calculated by the backend, never by an AI model: *still owed = total earned − total received*, with each advance counted once. Records are marked **self-reported**; they are Suresh's own record, not employer-verified evidence.
 

@@ -227,3 +227,39 @@ test('money actually received that day is still recorded', () => {
   assert.equal(parseWorkLog('आज 8 घंटे काम किया, दिहाड़ी 600 रुपये मिली').paidAmount, 600);
   assert.equal(parseWorkLog('ഇന്ന് എട്ട് മണിക്കൂർ ജോലി ചെയ്തു, അറുനൂറ് രൂപ കൂലി കിട്ടി').paidAmount, 600);
 });
+
+// ── Settling the balance ───────────────────────────────────────────────────
+
+test('"I got the balance amount" records a payment that settles the balance', () => {
+  for (const text of [
+    'I got the balance amount',
+    'The contractor paid my full balance',
+    'I received the pending money',
+    'बाकी पैसे मिल गए',
+    'ठेकेदार ने पूरा बकाया दे दिया',
+    'ബാക്കി തുക കിട്ടി',
+    'മേസ്തിരി ബാക്കി പണം തന്നു',
+  ]) {
+    const result = parseVoiceInput(text);
+    assert.equal(result.type, 'payment', text);
+    if (result.type === 'payment') {
+      assert.equal(result.data.settlesBalance, true, text);
+      assert.equal(result.data.paymentType, 'full', text);
+    }
+  }
+});
+
+test('asking about the balance is still a question', () => {
+  for (const text of ['How much balance is pending?', 'Did I get my balance?', 'मेरा कितना पैसा बाकी है?', 'എനിക്ക് എത്ര രൂപ ബാക്കി കിട്ടാനുണ്ട്?']) {
+    assert.equal(parseVoiceInput(text).type, 'query', text);
+  }
+});
+
+test('a balance payment with an amount uses the spoken amount', () => {
+  const result = parseVoiceInput('I got 500 rupees of my balance');
+  assert.equal(result.type, 'payment');
+  if (result.type === 'payment') {
+    assert.equal(result.data.amount, 500);
+    assert.equal(result.data.settlesBalance, undefined);
+  }
+});

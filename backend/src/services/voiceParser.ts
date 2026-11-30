@@ -27,6 +27,9 @@ export interface ParsedPayment {
     amount: number;
     paymentType: 'full' | 'partial' | 'advance';
     paymentDate: string;   // ISO date string
+    // "I got the balance amount": the amount is whatever is owed, filled in from
+    // the worker's records before confirmation (never guessed by the parser).
+    settlesBalance?: true;
   };
   confidence: number;
   raw: string;
@@ -278,7 +281,7 @@ const WORK_KEYWORDS = [
 ];
 
 const PAYMENT_KEYWORDS = [
-  'received', 'payment', 'paid', 'advance', 'partial',
+  'received', 'payment', 'paid', 'got', 'advance', 'partial',
   'mila', 'mile', 'liya', 'liye', 'paisa mila',
   'bhugtan', 'paise', 'salary', 'मिला', 'मिले', 'प्राप्त', 'भुगतान', 'अग्रिम', 'एडवांस', 'दिए', 'दिया',
   'കിട്ടി', 'തന്നു', 'ശമ്പളം', 'അഡ്വാൻസ', 'മുൻകൂർ',
@@ -491,6 +494,8 @@ function tryParsePayment(text: string): ParsedPayment | null {
 
 function tryParseQuery(text: string): ParsedQuery | null {
   const lower = norm(text);
+  // "I got 500 rupees of my balance" reports money received; it is not a question.
+  if (!QUESTION.test(lower) && SETTLED.test(lower) && extractNumbers(text).length > 0) return null;
 
   // Check each query type
   const pendingScore = keywordScore(text, QUERY_KEYWORDS_PENDING);
@@ -521,6 +526,23 @@ function tryParseQuery(text: string): ParsedQuery | null {
   };
 }
 
+const QUESTION = /\?|\b(?:how|what|did|do|does|is|kitna|kitne|kya)\b|कितन|क्या|എത്ര|എന്ത്|ഉണ്ടോ/;
+const BALANCE_WORDS = /\b(?:balance|pending|remaining|dues?|rest of)\b|baaki|baki|बाकी|बकाया|हिसाब|ബാക്കി|കുടിശ്ശിക|കണക്ക്/;
+const SETTLED = new RegExp(String.raw`${RECEIVED}|मिल ग|दे दिया|दे दिए|settled|cleared|തീർത്തു`);
+
+/** "I got the balance amount" / "बाकी पैसे मिल गए" / "ബാക്കി തുക കിട്ടി" with no amount spoken. */
+function tryParseSettlement(text: string): ParsedPayment | null {
+  const lower = norm(text);
+  if (extractNumbers(text).length > 0 || QUESTION.test(lower)) return null;
+  if (!BALANCE_WORDS.test(lower) || !SETTLED.test(lower)) return null;
+  return {
+    type: 'payment',
+    data: { amount: 0, paymentType: 'full', paymentDate: extractDate(text), settlesBalance: true },
+    confidence: 0.9,
+    raw: text,
+  };
+}
+
 // ── Main Entry ─────────────────────────────────────────────────────────────
 
 export function parseVoiceInput(text: string): ParseResult {
@@ -529,6 +551,9 @@ export function parseVoiceInput(text: string): ParseResult {
   }
 
   const prepared = prepareTranscript(text);
+
+  const settlement = tryParseSettlement(prepared);
+  if (settlement) return { ...settlement, raw: text };
 
   // Try each parser; pick the one with highest confidence.
   const candidates: (ParsedWorkLog | ParsedPayment | ParsedQuery)[] = [];

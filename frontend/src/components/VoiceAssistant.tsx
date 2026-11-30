@@ -65,6 +65,17 @@ export default function VoiceAssistant({ onSaved }: { onSaved?: () => void }) {
     setFlowState('processing');
     try {
       const result = await api.parseVoice(text, language);
+      if (result.type === 'payment' && result.data?.settlesBalance && workerId) {
+        // "I got the balance amount": the amount is what the records say is owed.
+        const { outstandingBalance } = await api.getDashboard(workerId);
+        if (outstandingBalance <= 0) {
+          setResponseMessage(t('nothingOwed'));
+          setFlowState('idle');
+          void resetAudio();
+          return;
+        }
+        result.data = { ...result.data, amount: outstandingBalance, paymentType: 'full' };
+      }
       setParsedResult(result);
       if (result.type === 'work_log' || result.type === 'payment') {
         setFlowState('confirming');
