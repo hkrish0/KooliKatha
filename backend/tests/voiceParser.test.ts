@@ -207,3 +207,23 @@ test('reads a Malayalam payment amount next to രൂപ', () => {
   assert.equal(result.type, 'payment');
   if (result.type === 'payment') assert.equal(result.data.amount, 1000);
 });
+
+test('a per-day wage rate is not money received', () => {
+  for (const text of [
+    'I worked 8 hours today, I get 600 rupees per day',
+    'I worked 8 hours, I am paid 600 rupees daily',
+    'I worked 8 hours, they pay 600 rupees a day',
+    'आज 8 घंटे काम किया, रोज़ 600 रुपये मिलते हैं',
+    'ഇന്ന് 8 മണിക്കൂർ ജോലി ചെയ്തു, ദിവസേന 600 രൂപ കിട്ടും',
+  ]) {
+    const data = parseWorkLog(text);
+    assert.equal(data.dailyWage, 600, text);
+    assert.equal(data.paidAmount, undefined, text);
+  }
+});
+
+test('money actually received that day is still recorded', () => {
+  assert.equal(parseWorkLog('I got 600 rupees for 8 hours work today').paidAmount, 600);
+  assert.equal(parseWorkLog('आज 8 घंटे काम किया, दिहाड़ी 600 रुपये मिली').paidAmount, 600);
+  assert.equal(parseWorkLog('ഇന്ന് എട്ട് മണിക്കൂർ ജോലി ചെയ്തു, അറുനൂറ് രൂപ കൂലി കിട്ടി').paidAmount, 600);
+});

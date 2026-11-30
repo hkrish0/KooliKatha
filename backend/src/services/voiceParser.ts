@@ -321,7 +321,9 @@ const OVERTIME = String.raw`(?:overtime|ओवरटाइम|ഓവർടൈം
 const ADVANCE = String.raw`(?:advance|agraim|peshgi|एडवांस|अग्रिम|അഡ്വാൻസ|മുൻകൂർ)`;
 // A number that is not part of a longer number and not followed by an hours word.
 const NOT_HOURS = String.raw`(?!\d|\.\d|\s*${HOURS})`;
-const RECEIVED = String.raw`(?:received|got|get|paid|gave|given|mila|mile|mili|मिला|मिले|मिली|दिए|दिया|കിട്ടി|തന്നു)`;
+const PER_DAY = /per\s*(?:day|din)|a\s*day|daily|every\s*day|each\s*day|रोज|प्रति\s*दिन|ദിവസേന|ദിവസവും|ദിവസം/;
+// Past tense only: "I get 600" describes the agreed rate, "I got 600" money received.
+const RECEIVED = String.raw`(?:received|got|paid|gave|given|mila|mile|mili|मिला|मिले|मिली|दिए|दिया|കിട്ടി|തന്നു)`;
 
 // ── Score helpers ──────────────────────────────────────────────────────────
 
@@ -419,7 +421,14 @@ function tryParseWorkLog(text: string): ParsedWorkLog | null {
   const paidMatch = [
     ...lower.matchAll(new RegExp(String.raw`${RECEIVED}[^\d.]{0,20}?(\d+(?:\.\d+)?)${NOT_HOURS}`, 'g')),
     ...lower.matchAll(new RegExp(String.raw`(\d+(?:\.\d+)?)${NOT_HOURS}[^,.\d]{0,20}?${RECEIVED}`, 'g')),
-  ].find((m) => Number(m[1]) !== advanceAmount);
+  ].find((m) => {
+    if (Number(m[1]) === advanceAmount) return false;
+    // "paid 600 rupees daily", "रोज़ 600 रुपये मिलते" state the rate, not a receipt.
+    const clauseStart = Math.max(lower.lastIndexOf(',', m.index), lower.lastIndexOf('.', m.index)) + 1;
+    const clauseEnd = lower.slice(m.index + m[0].length).search(/[,.]/);
+    const clause = lower.slice(clauseStart, clauseEnd < 0 ? undefined : m.index + m[0].length + clauseEnd);
+    return !PER_DAY.test(clause);
+  });
   const paidAmount = paidMatch ? Number(paidMatch[1]) : undefined;
 
   const confidence = Math.min(1, 0.5 + score * 0.1 + (hourMatch ? 0.15 : 0) + (wageMatch ? 0.15 : 0));
