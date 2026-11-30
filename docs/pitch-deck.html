@@ -52,7 +52,7 @@
 
 <section class="slide">
   <div class="kicker accent">The problem</div>
-  <h2>Cash wages, no records, and money quietly goes missing</h2>
+  <h2>Cash wages, no records, and wage discrepancies go unnoticed</h2>
   <div class="grid g3">
     <div class="card"><h3>Paid in cash</h3><p>Construction workers, helpers and farm labourers are paid daily or weekly, usually without a slip or receipt.</p></div>
     <div class="card"><h3>Hard to track</h3><p>Advances, part payments and unpaid days pile up across weeks. Memory is the only ledger.</p></div>
@@ -75,9 +75,9 @@
 
 <section class="slide">
   <div class="kicker accent">User story · Suresh, Kochi</div>
-  <h2>One worker, one week, all by voice</h2>
+  <h2>One worker, a few working days, all by voice</h2>
   <table>
-    <tr><th>Suresh says (Malayalam)</th><th>App records</th><th style="text-align:right">Still owed</th></tr>
+    <tr><th>Suresh says (in Malayalam; shown in English)</th><th>App records</th><th style="text-align:right">Still owed</th></tr>
     <tr><td>Day 1: 8 hours, wage ₹800</td><td>Work day</td><td class="num">₹800</td></tr>
     <tr><td>Day 2: 8 hours, ₹800, took ₹300 advance</td><td>Work day + advance</td><td class="num">₹1,300</td></tr>
     <tr><td>Day 3: 8 hours, ₹800, got ₹500 today</td><td>Work day + payment</td><td class="num">₹1,600</td></tr>
@@ -92,8 +92,8 @@
   <div class="kicker accent">Voice first</div>
   <h2>Built around speaking, not typing</h2>
   <div class="grid g2">
-    <div class="card"><h3>Three languages</h3><p>Malayalam, Hindi and English — including spoken numbers like "എണ്ണൂറ്", "आठ सौ", "eight hundred" and halves like "എട്ടര".</p></div>
-    <div class="card"><h3>Server speech-to-text, with a fallback</h3><p>OpenAI gpt-4o-mini-transcribe on the server, key never in the browser. Without a key, Chrome/Edge's built-in speech recognition is a best-effort fallback.</p></div>
+    <div class="card"><h3>Three languages</h3><p>Malayalam, Hindi and English, including spoken numbers like "എണ്ണൂറ്", "आठ सौ", "eight hundred" and halves like "എട്ടര". Parsing and the full user story are covered by automated checks in all three.</p></div>
+    <div class="card"><h3>Server speech-to-text, with a fallback</h3><p>OpenAI gpt-4o-mini-transcribe on the server; the key never reaches the browser. Without a key, or if the provider is unavailable, Chrome/Edge's built-in speech recognition is a best-effort fallback.</p></div>
     <div class="card"><h3>Talks back</h3><p>Questions about balance, days worked and money received get spoken answers where the device has a voice for the language.</p></div>
     <div class="card"><h3>Typing is a fallback</h3><p>A manual form is always there for noisy sites or a quick fix — but the main path is the mic.</p></div>
   </div>
@@ -120,8 +120,8 @@
     <div class="card"><h3>PostgreSQL</h3><p>Workers, work logs, payments (Prisma)</p></div>
   </div>
   <ul>
-    <li><code>docker compose up</code> — runs the full stack; the app starts without API keys; add an OpenAI key for reliable voice.</li>
-    <li>Single-container deploy on Render (Blueprint included).</li>
+    <li>Docker Compose setup (database, API, web) via <code>docker compose up</code>; the app and typed entry need no API keys. An OpenAI key enables reliable server voice.</li>
+    <li>Live single-container deploy on Render: koolikatha.onrender.com (Blueprint included).</li>
     <li>React 19 · Vite · TypeScript · Tailwind · Express · Prisma · Docker. Tests for the parser, transcription and browser speech.</li>
   </ul>
 </section>
@@ -140,7 +140,7 @@
 <section class="slide dark" style="justify-content:center">
   <div class="kicker accent">Thank you</div>
   <h1 style="font-size:72px">Every day's work,<br>remembered.</h1>
-  <p class="big" style="margin-top:40px">Code: <a href="https://github.com/hkrish0/KooliKatha">github.com/hkrish0/KooliKatha</a></p>
+  <p class="big" style="margin-top:40px">Code: <a href="https://github.com/hkrish0/KooliKatha">github.com/hkrish0/KooliKatha</a><br>Live: <a href="https://koolikatha.onrender.com">koolikatha.onrender.com</a></p>
   <div class="foot"><span>KooliKatha · India Runs on Voice</span><span>Harikrishnan M</span></div>
 </section>
 
