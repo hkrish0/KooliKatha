@@ -93,8 +93,8 @@ The check speaks each sentence of the story into the same API the app uses after
    The default OpenAI model is `gpt-4o-mini-transcribe`. It supports Malayalam and, in our tests, spelled Hindi more accurately than `whisper-1`. `whisper-1` still works (it rejects an explicit Malayalam language hint, so the backend lets it auto-detect Malayalam instead), but OpenAI has published a retirement date of February 26, 2027 for it.
 
 4. **Open in browser**
-   - Frontend: [http://localhost:5173](http://localhost:5173)
-   - Backend API: [http://localhost:3001/api](http://localhost:3001/api)
+   - App: [http://localhost:5173](http://localhost:5173) (the only port Docker Compose opens; the app calls the API through `/api`)
+   - API health check: [http://localhost:5173/api/health](http://localhost:5173/api/health)
 
 ### Deploy (single container, HTTPS)
 

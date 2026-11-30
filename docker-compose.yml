@@ -19,8 +19,9 @@ services:
       context: ./backend
       dockerfile: Dockerfile
     restart: unless-stopped
-    ports:
-      - "3001:3001"
+    # Internal only: the frontend (nginx) proxies /api to it.
+    expose:
+      - "3001"
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-koolikatha}:${POSTGRES_PASSWORD:-koolikatha_dev_password}@db:5432/${POSTGRES_DB:-koolikatha}
       PORT: 3001
@@ -47,6 +48,7 @@ services:
       args:
         VITE_API_URL: ${VITE_API_URL:-/api}
     restart: unless-stopped
+    # Open http://localhost:5173 for the app.
     ports:
       - "5173:80"
     depends_on:
