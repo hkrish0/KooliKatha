@@ -20,6 +20,30 @@ KooliKatha provides a **voice-first** interface that lets workers:
 - **Query** their records by voice ("How much money is pending?")
 - **Verify** every record before saving – no silent financial errors
 
+## 👷 User Story & Main Workflow
+
+> **As a daily-wage construction worker paid weekly by a contractor, I want to record each day's work by speaking for a few seconds, so that when I am paid late or short I know exactly how much is still owed to me.**
+
+Suresh works on a building site in Kochi. The contractor (*mestri*) pays at the end of the week, sometimes after deducting an advance. Every evening, Suresh records the day in Malayalam by voice.
+
+| When | Suresh says | KooliKatha records | Still owed |
+|---|---|---|---|
+| Day 1 | "മിനിഞ്ഞാന്ന് എട്ട് മണിക്കൂർ ജോലി ചെയ്തു, കൂലി എണ്ണൂറ് രൂപ." *(Day before yesterday I worked 8 hours, wage ₹800.)* | Work: 8 h, agreed wage ₹800 | ₹800 |
+| Day 2 | "ഇന്നലെ എട്ട് മണിക്കൂർ ജോലി ചെയ്തു, കൂലി എണ്ണൂറ് രൂപ, മുന്നൂറ് രൂപ അഡ്വാൻസ് വാങ്ങി." *(Yesterday 8 hours, ₹800, took ₹300 advance.)* | Work ₹800 + advance ₹300 received | ₹1,300 |
+| Day 3 | "ഇന്ന് എട്ട് മണിക്കൂർ ജോലി ചെയ്തു, കൂലി എണ്ണൂറ് രൂപ, അഞ്ഞൂറ് രൂപ കിട്ടി." *(Today 8 hours, ₹800, got ₹500.)* | Work ₹800 + ₹500 received that day | ₹1,600 |
+| Payday | "മേസ്തിരി ആയിരം രൂപ തന്നു." *(The contractor gave me ₹1,000.)* | Payment ₹1,000 | ₹600 |
+| Any time | "എനിക്ക് എത്ര രൂപ ബാക്കി കിട്ടാനുണ്ട്?" *(How much is still owed to me?)* | Spoken answer: "നിങ്ങൾക്ക് 600 രൂപ കൂലി ഇനിയും കിട്ടാനുണ്ട്." | ₹600 |
+
+For every entry the app shows what it understood on an editable card (earned that day, received that day, still owed for that day) and saves **only after Suresh confirms**. The balance is calculated by the backend, never by an AI model: *still owed = total earned − total received*, with each advance counted once. Records are marked **self-reported**; they are Suresh's own record, not employer-verified evidence.
+
+The same story works in English and Hindi. **Verify it yourself** against a running backend:
+
+```bash
+cd backend && npm run workflow:check      # all three languages; or: npm run workflow:check -- ml
+```
+
+The check speaks each sentence of the story into the same API the app uses after transcription (understand → confirm and save → balance → spoken answer) and asserts every number above. It creates three demo workers named "… (workflow check)".
+
 ## 🏗️ Tech Stack
 
 | Layer | Technology |
@@ -250,6 +274,7 @@ npm run db:seed
 cd backend
 npm test
 npm run build
+npm run workflow:check   # needs the backend running
 cd ../frontend
 npm run build
 ```

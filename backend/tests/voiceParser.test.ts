@@ -186,3 +186,24 @@ test('a work entry without any money received has no paidAmount', () => {
   assert.equal(data.paidAmount, undefined);
   assert.equal(data.advanceAmount, undefined);
 });
+
+// ── Dates ──────────────────────────────────────────────────────────────────
+
+function daysAgo(n: number): string {
+  const d = new Date(Date.now() + 330 * 60 * 1000);
+  d.setUTCDate(d.getUTCDate() - n);
+  return d.toISOString().slice(0, 10);
+}
+
+test('dates "day before yesterday" two days back in every language', () => {
+  assert.equal(parseWorkLog('Day before yesterday I worked 8 hours, wage 800 rupees').workDate, daysAgo(2));
+  assert.equal(parseWorkLog('परसों 8 घंटे काम किया, मजदूरी 800 रुपये').workDate, daysAgo(2));
+  assert.equal(parseWorkLog('മിനിഞ്ഞാന്ന് എട്ട് മണിക്കൂർ ജോലി ചെയ്തു, കൂലി എണ്ണൂറ് രൂപ').workDate, daysAgo(2));
+  assert.equal(parseWorkLog('Yesterday I worked 8 hours, wage 800 rupees').workDate, daysAgo(1));
+});
+
+test('reads a Malayalam payment amount next to രൂപ', () => {
+  const result = parseVoiceInput('മേസ്തിരി 2 ദിവസത്തേക്ക് ആയിരം രൂപ തന്നു');
+  assert.equal(result.type, 'payment');
+  if (result.type === 'payment') assert.equal(result.data.amount, 1000);
+});

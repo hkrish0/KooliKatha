@@ -9,7 +9,8 @@
     "db:generate": "prisma generate",
     "db:push": "prisma db push",
     "db:migrate": "prisma migrate dev",
-    "db:seed": "tsx prisma/seed.ts"
+    "db:seed": "tsx prisma/seed.ts",
+    "workflow:check": "tsx scripts/workflow-check.ts"
   },
   "dependencies": {
     "@prisma/client": "^6.8.0",

@@ -63,13 +63,13 @@ function yesterday(): string {
 /** Extract the first date reference from text (today / yesterday / kal / aaj / parson). */
 function extractDate(text: string): string {
   const lower = text.toLowerCase();
-  if (/\byesterday\b/.test(lower) || /\bkal\b/.test(lower) || /कल/.test(lower) || /ഇന്നലെ/.test(lower)) return yesterday();
-  // "parson" / മിനിഞ്ഞാന്ന് (day before yesterday)
-  if (/\bparson\b/.test(lower) || /\bparso\b/.test(lower) || /മിനിഞ്ഞാന്ന്/.test(lower)) {
+  // Day before yesterday first: "day before yesterday" also contains "yesterday".
+  if (/day before yesterday|\bparson\b|\bparso\b|परसों|മിനിഞ്ഞാന്ന്/.test(lower)) {
     const d = new Date(`${today()}T00:00:00.000Z`);
     d.setUTCDate(d.getUTCDate() - 2);
     return d.toISOString().slice(0, 10);
   }
+  if (/\byesterday\b/.test(lower) || /\bkal\b/.test(lower) || /कल/.test(lower) || /ഇന്നലെ/.test(lower)) return yesterday();
   // Default: today / aaj / no explicit date
   return today();
 }
@@ -280,7 +280,7 @@ const WORK_KEYWORDS = [
 const PAYMENT_KEYWORDS = [
   'received', 'payment', 'paid', 'advance', 'partial',
   'mila', 'mile', 'liya', 'liye', 'paisa mila',
-  'bhugtan', 'paise', 'salary', 'मिला', 'मिले', 'प्राप्त', 'भुगतान', 'अग्रिम', 'एडवांस',
+  'bhugtan', 'paise', 'salary', 'मिला', 'मिले', 'प्राप्त', 'भुगतान', 'अग्रिम', 'एडवांस', 'दिए', 'दिया',
   'കിട്ടി', 'തന്നു', 'ശമ്പളം', 'അഡ്വാൻസ', 'മുൻകൂർ',
 ];
 
@@ -457,7 +457,7 @@ function tryParsePayment(text: string): ParsedPayment | null {
   }
 
   // Pick the most likely amount – usually the largest number, or the one near rupee keywords
-  const amountMatch = lower.match(/(\d+(?:\.\d+)?)\s*(?:rupees?|rupay|rupaye|rs\.?|paisa|paise|रुपये?|रुपए)/);
+  const amountMatch = lower.match(/(\d+(?:\.\d+)?)\s*(?:rupees?|rupay|rupaye|rs\.?|paisa|paise|रुपये?|रुपए|രൂപ)/);
   let amount: number;
   if (amountMatch) {
     amount = Number(amountMatch[1]);
