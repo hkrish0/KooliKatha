@@ -78,7 +78,9 @@ The check speaks each sentence of the story into the same API the app uses after
 
    Every setting has a default, so `docker compose up` also works without a `.env` file.
 
-   **Voice works without an API key.** With no server transcription provider, the microphone uses the browser's built-in speech recognition (Chrome or Edge on desktop, Chrome on Android) in English (`en-IN`), Hindi (`hi-IN`) or Malayalam (`ml-IN`), showing the words live as you speak. That recognition is provided by the browser vendor's online service, so it needs an internet connection. Server transcription is optional and takes priority when configured; if the provider becomes unavailable (for example out of credit), the app switches to browser recognition automatically. To enable it, set `STT_PROVIDER=openai` and add your `OPENAI_API_KEY` to this backend `.env` file. Never use a `VITE_` prefix for the key. Without a provider key, the app still starts and keeps typed work entry available; the microphone explains that transcription is not configured.
+   **Recommended: set an OpenAI key for reliable voice.** With `STT_PROVIDER=openai` and `OPENAI_API_KEY` in this backend `.env` file (never with a `VITE_` prefix), speech is transcribed on the server. This is the mode used in the demo video.
+
+   **Without a key, voice is best-effort.** The microphone falls back to the browser's built-in speech recognition in English (`en-IN`), Hindi (`hi-IN`) or Malayalam (`ml-IN`), showing the words live as you speak. It works only in Chrome or Edge on desktop and Chrome on Android (not Safari or Firefox), needs an internet connection, and relies on the browser vendor's online speech service, which this app does not control: it can fail with a "speech service could not be reached" error on some networks or browser profiles. If the configured provider becomes unavailable (for example out of credit), the app switches to browser recognition automatically. Typed entry always works, with or without a key.
 
 3. **Start the application**
    ```bash
