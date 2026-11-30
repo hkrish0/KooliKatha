@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>KooliKatha Pitch Deck</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "Helvetica Neue", "Noto Sans Malayalam", "Kohinoor Devanagari", Arial, sans-serif; color: #1c2321; background: #fff; }
+  .slide { width: 1280px; height: 720px; padding: 64px 80px; page-break-after: always; position: relative; overflow: hidden; display: flex; flex-direction: column; }
+  .slide:last-child { page-break-after: auto; }
+  .dark { background: #12372a; color: #f4efe6; }
+  .accent { color: #e0892b; }
+  .dark .accent { color: #f4b860; }
+  h1 { font-size: 84px; line-height: 1; letter-spacing: -2px; }
+  h2 { font-size: 46px; line-height: 1.1; margin-bottom: 36px; letter-spacing: -1px; }
+  .kicker { font-size: 20px; text-transform: uppercase; letter-spacing: 3px; font-weight: 700; margin-bottom: 18px; opacity: .75; }
+  p, li { font-size: 26px; line-height: 1.45; }
+  ul { list-style: none; }
+  li { padding-left: 34px; position: relative; margin-bottom: 14px; }
+  li::before { content: ""; position: absolute; left: 0; top: 14px; width: 14px; height: 14px; border-radius: 50%; background: #e0892b; }
+  .grid { display: grid; gap: 28px; }
+  .g2 { grid-template-columns: 1fr 1fr; }
+  .g3 { grid-template-columns: 1fr 1fr 1fr; }
+  .card { border: 2px solid #e3ded4; border-radius: 18px; padding: 26px 28px; background: #faf7f1; }
+  .card h3 { font-size: 26px; margin-bottom: 10px; }
+  .card p { font-size: 21px; line-height: 1.4; }
+  .dark .card { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.18); }
+  .quote { font-size: 30px; line-height: 1.5; padding: 22px 28px; border-left: 6px solid #e0892b; background: #faf7f1; border-radius: 0 14px 14px 0; margin-bottom: 18px; }
+  .quote small { display: block; font-size: 19px; opacity: .65; margin-top: 4px; }
+  .foot { position: absolute; bottom: 34px; left: 80px; right: 80px; font-size: 17px; opacity: .55; display: flex; justify-content: space-between; }
+  table { border-collapse: collapse; width: 100%; font-size: 22px; }
+  th, td { text-align: left; padding: 12px 16px; border-bottom: 2px solid #e3ded4; }
+  th { font-size: 18px; text-transform: uppercase; letter-spacing: 1px; opacity: .7; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 700; }
+  .flow { display: flex; align-items: center; gap: 16px; margin-top: 10px; }
+  .flow .card { flex: 1; text-align: center; padding: 22px 14px; }
+  .flow .arrow { font-size: 34px; color: #e0892b; }
+  .big { font-size: 34px; line-height: 1.4; }
+  a { color: inherit; }
+</style>
+</head>
+<body>
+
+<section class="slide dark" style="justify-content:center">
+  <div class="kicker accent">India Runs on Voice · Scaler × Wispr Flow</div>
+  <h1>KooliKatha</h1>
+  <p class="big" style="margin-top:18px">കൂലി കഥ · कूली कथा — "the story of my wages"</p>
+  <p class="big" style="margin-top:36px;max-width:980px">A voice-first wage and work tracker for India's daily-wage workers, in Malayalam, Hindi and English.</p>
+  <div class="foot"><span>Harikrishnan M</span><span>github.com/hkrish0/KooliKatha</span></div>
+</section>
+
+<section class="slide">
+  <div class="kicker accent">The problem</div>
+  <h2>Cash wages, no records, and money quietly goes missing</h2>
+  <div class="grid g3">
+    <div class="card"><h3>Paid in cash</h3><p>Construction workers, helpers and farm labourers are paid daily or weekly, usually without a slip or receipt.</p></div>
+    <div class="card"><h3>Hard to track</h3><p>Advances, part payments and unpaid days pile up across weeks. Memory is the only ledger.</p></div>
+    <div class="card"><h3>Apps don't fit</h3><p>Ledger apps assume typing and English. Many workers are more comfortable speaking their own language.</p></div>
+  </div>
+  <p style="margin-top:40px">When the account is settled, the worker has no record of their own to compare with what they are paid.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker accent">The solution</div>
+  <h2>Just say what happened today</h2>
+  <div class="quote">ഇന്ന് എട്ട് മണിക്കൂർ ജോലി ചെയ്തു, കൂലി എണ്ണൂറ് രൂപ, മുന്നൂറ് രൂപ അഡ്വാൻസ് വാങ്ങി.<small>"Today I worked 8 hours, wage ₹800, took ₹300 advance."</small></div>
+  <div class="flow">
+    <div class="card"><h3>🎙️ Speak</h3><p>Tap the mic, talk naturally</p></div><div class="arrow">→</div>
+    <div class="card"><h3>✅ Confirm</h3><p>Check the card — nothing saves without it</p></div><div class="arrow">→</div>
+    <div class="card"><h3>📒 Record</h3><p>Days, wages, advances, payments</p></div><div class="arrow">→</div>
+    <div class="card"><h3>🔊 Ask</h3><p>"How much is still owed to me?"</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker accent">User story · Suresh, Kochi</div>
+  <h2>One worker, one week, all by voice</h2>
+  <table>
+    <tr><th>Suresh says (Malayalam)</th><th>App records</th><th style="text-align:right">Still owed</th></tr>
+    <tr><td>Day 1: 8 hours, wage ₹800</td><td>Work day</td><td class="num">₹800</td></tr>
+    <tr><td>Day 2: 8 hours, ₹800, took ₹300 advance</td><td>Work day + advance</td><td class="num">₹1,300</td></tr>
+    <tr><td>Day 3: 8 hours, ₹800, got ₹500 today</td><td>Work day + payment</td><td class="num">₹1,600</td></tr>
+    <tr><td>"The contractor gave ₹1,000"</td><td>Payment</td><td class="num">₹600</td></tr>
+    <tr><td>"How much is still owed to me?"</td><td>Answer: ₹600</td><td class="num">—</td></tr>
+    <tr><td>"I got the balance amount"</td><td>Settles what is owed</td><td class="num">₹0</td></tr>
+  </table>
+  <p style="margin-top:26px;font-size:21px;opacity:.75">The same story runs automatically in Malayalam, Hindi and English as an end-to-end check: <code>npm run workflow:check</code>.</p>
+</section>
+
+<section class="slide">
+  <div class="kicker accent">Voice first</div>
+  <h2>Built around speaking, not typing</h2>
+  <div class="grid g2">
+    <div class="card"><h3>Three languages</h3><p>Malayalam, Hindi and English — including spoken numbers like "എണ്ണൂറ്", "आठ सौ", "eight hundred" and halves like "എട്ടര".</p></div>
+    <div class="card"><h3>Works without an API key</h3><p>Server transcription (OpenAI gpt-4o-mini-transcribe) when configured; otherwise the browser's built-in speech recognition. Voice never depends on one provider.</p></div>
+    <div class="card"><h3>Talks back</h3><p>Questions about balance, days worked and money received get spoken answers where the device has a voice for the language.</p></div>
+    <div class="card"><h3>Typing is a fallback</h3><p>A manual form is always there for noisy sites or a quick fix — but the main path is the mic.</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <div class="kicker accent">Trust by design</div>
+  <h2>Honest numbers, honest records</h2>
+  <ul>
+    <li><b>No AI maths.</b> A deterministic parser extracts the details; every rupee is calculated in the backend.</li>
+    <li><b>Confirm before save.</b> The worker sees exactly what was understood and can edit it.</li>
+    <li><b>Never faked.</b> No made-up transcriptions — if speech can't be understood, the app says so.</li>
+    <li><b>Keys stay on the server.</b> The API key never reaches the browser; transcription is rate-limited.</li>
+    <li><b>Self-reported, not "verified".</b> Records are the worker's own entries — a personal ledger, not legal evidence.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <div class="kicker accent">Architecture</div>
+  <h2>Simple, open and easy to run</h2>
+  <div class="flow" style="margin-bottom:34px">
+    <div class="card"><h3>React PWA</h3><p>Mic capture · browser speech fallback</p></div><div class="arrow">→</div>
+    <div class="card"><h3>Express API</h3><p>Transcription · parser · balances</p></div><div class="arrow">→</div>
+    <div class="card"><h3>PostgreSQL</h3><p>Workers, work logs, payments (Prisma)</p></div>
+  </div>
+  <ul>
+    <li><code>docker compose up</code> — runs the full stack; the app and voice work even without API keys.</li>
+    <li>Single-container deploy on Render (Blueprint included).</li>
+    <li>React 19 · Vite · TypeScript · Tailwind · Express · Prisma · Docker. Tests for the parser, transcription and browser speech.</li>
+  </ul>
+</section>
+
+<section class="slide">
+  <div class="kicker accent">What's next</div>
+  <h2>From a personal ledger to a fair settlement</h2>
+  <div class="grid g2">
+    <div class="card"><h3>More languages</h3><p>Tamil, Kannada, Telugu, Bengali — tested with real speakers before claiming support.</p></div>
+    <div class="card"><h3>Offline first</h3><p>Record on site without signal; sync when back online.</p></div>
+    <div class="card"><h3>Shareable statements</h3><p>A simple summary to show the contractor at settlement time.</p></div>
+    <div class="card"><h3>Reach</h3><p>Partnerships with worker unions, NGOs and welfare boards to put it in workers' hands.</p></div>
+  </div>
+</section>
+
+<section class="slide dark" style="justify-content:center">
+  <div class="kicker accent">Thank you</div>
+  <h1 style="font-size:72px">Every day's work,<br>remembered.</h1>
+  <p class="big" style="margin-top:40px">Code: <a href="https://github.com/hkrish0/KooliKatha">github.com/hkrish0/KooliKatha</a></p>
+  <div class="foot"><span>KooliKatha · India Runs on Voice</span><span>Harikrishnan M</span></div>
+</section>
+
+</body>
+</html>
